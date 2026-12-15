@@ -396,6 +396,35 @@
 	display: none;
 }
 
+.icmm-media.is-icon {
+	margin-top: 4px;
+	padding-top: 18px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.icmm-media.is-icon .icmm-media-preview {
+	width: 96px;
+	height: 96px;
+	padding: 8px;
+	border-radius: 12px;
+}
+
+.icmm-media.is-icon .icmm-media-empty {
+	font-size: 11px;
+	line-height: 1.3;
+	text-align: center;
+}
+
+.icmm-media-error {
+	margin: 4px 0;
+	color: #b32d2e;
+	font-weight: 500;
+}
+
+.icmm-media-error[hidden] {
+	display: none;
+}
+
 /* Colours */
 .icmm-colours {
 	display: flex;
@@ -425,6 +454,64 @@
 }
 
 /* Preview */
+.icmm-pv-tabbar {
+	display: flex;
+	align-items: flex-end;
+	height: 34px;
+	padding: 0 10px;
+	background: #e9ebee;
+	border: 1px solid #dcdcde;
+	border-bottom: 0;
+	border-radius: 8px 8px 0 0;
+}
+
+.icmm-pv-tab {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	max-width: 72%;
+	height: 26px;
+	padding: 0 12px;
+	background: var(--icmm-page, #f6f7f7);
+	border-radius: 7px 7px 0 0;
+	font-size: 11px;
+	color: #3c434a;
+}
+
+.icmm-pv-favicon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+}
+
+.icmm-pv-favicon img {
+	width: 14px;
+	height: 14px;
+	border-radius: 3px;
+	object-fit: contain;
+}
+
+.icmm-pv-favicon .dashicons {
+	width: 14px;
+	height: 14px;
+	font-size: 14px;
+	color: #787c82;
+}
+
+.icmm-pv-tabtitle {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.icmm-pv-tabbar + .icmm-brand-preview {
+	border-top: 0;
+	border-radius: 0 0 8px 8px;
+}
+
 .icmm-brand-preview {
 	display: flex;
 	height: 200px;

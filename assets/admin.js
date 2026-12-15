@@ -76,9 +76,39 @@
 			var pick = box.querySelector( '.icmm-media-pick' );
 			var clear = box.querySelector( '.icmm-media-clear' );
 			var frame = null;
+			var min = parseInt( box.getAttribute( 'data-min' ) || '0', 10 );
+			var error = null;
 			if ( ! input || ! pick || ! window.wp || ! wp.media ) {
 				return;
 			}
+			// Site icon only: shows the chosen icon in the Preview card's browser tab.
+			var setTabIcon = function ( url ) {
+				var slot = min ? document.querySelector( '.icmm-pv-favicon' ) : null;
+				if ( ! slot ) {
+					return;
+				}
+				slot.innerHTML = '';
+				if ( url ) {
+					var icon = document.createElement( 'img' );
+					icon.src = url;
+					icon.alt = '';
+					slot.appendChild( icon );
+				} else {
+					var dash = document.createElement( 'span' );
+					dash.className = 'dashicons dashicons-wordpress-alt';
+					slot.appendChild( dash );
+				}
+			};
+			var showError = function ( text ) {
+				if ( ! error ) {
+					error = document.createElement( 'p' );
+					error.className = 'icmm-media-error';
+					error.setAttribute( 'role', 'alert' );
+					box.querySelector( '.icmm-media-actions' ).after( error );
+				}
+				error.textContent = text;
+				error.hidden = ! text;
+			};
 			var empty = function () {
 				preview.innerHTML = '';
 				var span = document.createElement( 'span' );
@@ -96,7 +126,14 @@
 					} );
 					frame.on( 'select', function () {
 						var file = frame.state().get( 'selection' ).first().toJSON();
+						if ( min && ( file.width !== file.height || file.width < min ) ) {
+							showError( 'That image is ' + file.width + ' × ' + file.height + ' pixels. The site icon must be square and at least ' + min + ' × ' + min + '.' );
+							return;
+						}
+						showError( '' );
 						var size = file.sizes && ( file.sizes.medium || file.sizes.full );
+						var small = file.sizes && ( file.sizes.thumbnail || file.sizes.medium || file.sizes.full );
+						setTabIcon( small ? small.url : file.url );
 						input.value = file.id;
 						preview.innerHTML = '';
 						var img = document.createElement( 'img' );
@@ -112,6 +149,8 @@
 			clear.addEventListener( 'click', function () {
 				input.value = '';
 				empty();
+				showError( '' );
+				setTabIcon( '' );
 				pick.textContent = 'Choose image';
 				clear.hidden = true;
 			} );

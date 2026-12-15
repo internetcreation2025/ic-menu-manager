@@ -289,7 +289,49 @@ class ICMM_Admin {
 		$raw['enabled']         = ! empty( $_POST['enabled'] );
 		$raw['login_back_link'] = ! empty( $_POST['login_back_link'] );
 		ICMM_Branding::save( $raw );
-		$this->redirect( array( 'tab' => 'branding', 'icmm_status' => 'branding' ) );
+		$status = 'branding';
+		if ( isset( $_POST['site_icon'] ) && ! $this->save_site_icon( absint( wp_unslash( $_POST['site_icon'] ) ) ) ) {
+			$status = 'icon_bad';
+		}
+		$this->redirect( array( 'tab' => 'branding', 'icmm_status' => $status ) );
+	}
+
+	/**
+	 * Writes WordPress's own Site Icon setting (the same one as Customise →
+	 * Site Identity). Only acts when the choice changed. Returns false when
+	 * the image is refused (not square or under 512 × 512), keeping the old icon.
+	 */
+	private function save_site_icon( $id ) {
+		if ( (int) get_option( 'site_icon' ) === $id ) {
+			return true;
+		}
+		if ( 0 === $id ) {
+			delete_option( 'site_icon' );
+			return true;
+		}
+		$meta = wp_get_attachment_metadata( $id );
+		if ( ! wp_attachment_is_image( $id ) || empty( $meta['width'] ) || (int) $meta['width'] !== (int) $meta['height'] || (int) $meta['width'] < 512 ) {
+			return false;
+		}
+
+		// Make the small sizes browsers ask for (32, 180, 192, 270), as the Customiser does.
+		global $wp_site_icon;
+		if ( ! $wp_site_icon instanceof WP_Site_Icon ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-site-icon.php';
+			$wp_site_icon = new WP_Site_Icon();
+		}
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$file = get_attached_file( $id );
+		if ( $file && file_exists( $file ) ) {
+			add_filter( 'intermediate_image_sizes_advanced', array( $wp_site_icon, 'additional_sizes' ) );
+			$new_meta = wp_generate_attachment_metadata( $id, $file );
+			remove_filter( 'intermediate_image_sizes_advanced', array( $wp_site_icon, 'additional_sizes' ) );
+			if ( $new_meta && ! is_wp_error( $new_meta ) ) {
+				wp_update_attachment_metadata( $id, $new_meta );
+			}
+		}
+		update_option( 'site_icon', $id );
+		return true;
 	}
 
 	/* ---------------------------------------------------------------------
@@ -365,6 +407,7 @@ class ICMM_Admin {
 			'order'   => array( 'success', __( 'Menu order saved.', 'ic-menu-manager' ) ),
 			'oreset'  => array( 'success', __( 'Menu order reset to the WordPress default.', 'ic-menu-manager' ) ),
 			'branding' => array( 'success', __( 'Branding saved.', 'ic-menu-manager' ) ),
+			'icon_bad' => array( 'error', __( 'Branding saved, but the site icon was not changed: it must be a square image at least 512 × 512 pixels.', 'ic-menu-manager' ) ),
 		);
 		if ( isset( $map[ $status ] ) ) {
 			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $map[ $status ][0] ), esc_html( $map[ $status ][1] ) );
@@ -573,11 +616,13 @@ class ICMM_Admin {
 		echo '<div class="icmm-brand-fields">';
 
 		/* Identity */
-		echo '<section class="icmm-card"><h2>' . esc_html__( 'Logo', 'ic-menu-manager' ) . '</h2>';
+		echo '<section class="icmm-card"><h2>' . esc_html__( 'Logo and site icon', 'ic-menu-manager' ) . '</h2>';
 		echo '<div class="icmm-media-pair">';
 		$this->media_field( 'logo_light_id', $s['logo_light_id'], __( 'For light backgrounds', 'ic-menu-manager' ), __( 'Shown above the sign-in form.', 'ic-menu-manager' ), false );
 		$this->media_field( 'logo_dark_id', $s['logo_dark_id'], __( 'For dark backgrounds', 'ic-menu-manager' ), __( 'Shown at the top of the sidebar and on the login photo. Usually a white version.', 'ic-menu-manager' ), true );
-		echo '</div></section>';
+		echo '</div>';
+		$this->media_field( 'site_icon', (int) get_option( 'site_icon' ), __( 'Site icon', 'ic-menu-manager' ), __( 'The small picture in browser tabs and bookmarks. Square image, at least 512 × 512 pixels. Also used on the public website for normal WordPress sites. It works whether or not branding is switched on.', 'ic-menu-manager' ), false, false, true );
+		echo '</section>';
 
 		/* Colours */
 		echo '<section class="icmm-card"><h2>' . esc_html__( 'Colours', 'ic-menu-manager' ) . '</h2>';
@@ -624,6 +669,10 @@ class ICMM_Admin {
 			$style .= '--icmm-' . $key . ':' . $val . ';';
 		}
 		echo '<aside class="icmm-card icmm-preview-card"><h2>' . esc_html__( 'Preview', 'ic-menu-manager' ) . '</h2>';
+		$icon_url = ICMM_Branding::image_url( (int) get_option( 'site_icon' ), 'thumbnail' );
+		echo '<div class="icmm-pv-tabbar" aria-hidden="true"><span class="icmm-pv-tab"><span class="icmm-pv-favicon">';
+		echo $icon_url ? '<img src="' . esc_url( $icon_url ) . '" alt="">' : '<span class="dashicons dashicons-wordpress-alt"></span>';
+		echo '</span><span class="icmm-pv-tabtitle">' . esc_html( get_bloginfo( 'name' ) ) . '</span></span></div>';
 		echo '<div class="icmm-brand-preview" style="' . esc_attr( $style ) . '" aria-hidden="true">';
 		echo '<div class="icmm-pv-side"><span class="icmm-pv-logo">' . ( $s['logo_dark_id'] ? '<img src="' . esc_url( ICMM_Branding::image_url( $s['logo_dark_id'], 'medium' ) ) . '" alt="">' : '' ) . '</span>';
 		echo '<span class="icmm-pv-item is-active">' . esc_html__( 'Dashboard', 'ic-menu-manager' ) . '</span><span class="icmm-pv-item">' . esc_html__( 'Pages', 'ic-menu-manager' ) . '</span><span class="icmm-pv-item">' . esc_html__( 'Media', 'ic-menu-manager' ) . '</span></div>';
@@ -639,9 +688,9 @@ class ICMM_Admin {
 	}
 
 	/** Media Library picker: hidden ID field, preview, Choose / Remove buttons. */
-	private function media_field( $name, $id, $label, $help, $dark = false, $wide = false ) {
+	private function media_field( $name, $id, $label, $help, $dark = false, $wide = false, $icon = false ) {
 		$url = ICMM_Branding::image_url( $id, 'medium' );
-		echo '<div class="icmm-media' . ( $dark ? ' is-dark' : '' ) . ( $wide ? ' is-wide' : '' ) . '" data-title="' . esc_attr( $label ) . '">';
+		echo '<div class="icmm-media' . ( $dark ? ' is-dark' : '' ) . ( $wide ? ' is-wide' : '' ) . ( $icon ? ' is-icon' : '' ) . '" data-title="' . esc_attr( $label ) . '"' . ( $icon ? ' data-min="512"' : '' ) . '>';
 		echo '<span class="icmm-media-label">' . esc_html( $label ) . '</span>';
 		echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $id ? $id : '' ) . '">';
 		echo '<div class="icmm-media-preview">';

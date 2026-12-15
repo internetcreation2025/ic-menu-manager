@@ -36,6 +36,7 @@ A **Branding** tab gives each client site its own branded admin area. It is **of
 - **Branded dashboard** (groups with both the shortcut dashboard and the branded look): a greeting and "What would you like to update today?", tiles with your own name, a short description and an automatic count, a "Your website is live" card, "Recently updated" and a "Need a hand?" card.
 - **Colours:** pick a main and an accent colour. Hover and tint shades are worked out automatically, and dark text is used if white text would be hard to read.
 - **Headless sites:** set the Website address so "View the website" and "Back to…" point at the public site rather than the WordPress address.
+- **Site icon** (v1.5.0): set the browser-tab icon from the Branding tab. It saves to WordPress's own Site Icon setting (the same one as Customise → Site Identity), so it works whether or not branding is on, and on normal WordPress sites it shows on the public website too. It must be square and at least 512 × 512 pixels.
 - Switching branding off keeps all the settings. `ICMM_SAFE_MODE` turns it off too.
 
 ## Safety

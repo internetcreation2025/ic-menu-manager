@@ -252,6 +252,37 @@ None.
 - `ICMM_SAFE_MODE` turns it all off.
 - No PHP warnings and no console errors. Checked at desktop and phone widths.
 
+## Site icon on the Branding tab (v1.5.0, APPROVED 15 Dec 2026)
+
+### What it does & who uses it
+Lets IC set a site's browser-tab icon (favicon) from the Branding tab, next to the logos, instead of going to Appearance → Customise → Site Identity. The icon shows in browser tabs, bookmarks and phone home-screen shortcuts for the login page and the admin. On a normal (non-headless) WordPress site, it also shows on the public website, the same as setting it in the Customiser.
+
+### Where it's stored
+- **WordPress's own Site Icon setting (`site_icon`), not a new copy.** The Branding tab is just a second door to the same setting, so the two can never disagree. A site that already has an icon shows it in the field straight away. Yeates already has one: attachment 136.
+- **It works whether or not the branding master switch is on.** The icon is a WordPress setting, not part of the branded look. Nothing changes on any site until someone picks an icon and saves.
+
+### Pages & flows
+- **New "Site icon" field** in the Identity section, after the two logos, using the same Media Library picker.
+- **Hint under the field:** "Square image, at least 512 × 512 pixels. Also used on the public website for normal WordPress sites."
+- **Saving:**
+  - Only updates `site_icon` if the choice changed, so saving other branding settings never touches it.
+  - The image must be square and at least 512 × 512. Otherwise the old icon is kept and a red notice explains why.
+  - It creates the small sizes browsers ask for (32, 180, 192 and 270 px), the way the Customiser does, so tabs look sharp.
+  - "Remove" clears the site icon, and WordPress goes back to its default.
+- **Preview card:** a small browser-tab strip showing the icon next to the site name.
+
+### Data model
+No new storage. The `site_icon` option is WordPress core. `icmm_branding` is unchanged.
+
+### "Done" looks like
+- The Yeates Branding tab shows its current icon. Saving other branding fields leaves the icon alone.
+- **On the dev site:**
+  - Picking a square image and saving changes the icon in the browser tab on the admin and the login page.
+  - A non-square or too-small image is refused with a clear message, and the old icon stays.
+  - Remove works.
+- The icon also appears under Appearance → Customise → Site Identity, which proves it's the same setting.
+- No PHP warnings and no console errors. Release v1.5.0 on GitHub, then update Yeates.
+
 ## Out of scope for v1
 - Front-end (public site) navigation menus — wp-admin only.
 - Multisite network admin.
