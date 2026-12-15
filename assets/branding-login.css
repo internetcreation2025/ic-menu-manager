@@ -1,0 +1,335 @@
+/*
+ * IC Menu Manager: branded login page (v1.4.0).
+ * Styling only: the form underneath is the standard WordPress login, so
+ * password reset, 2FA and security plugins keep working.
+ * Photo panel on the left (fixed), sign-in on the right.
+ */
+
+body.icmm-login {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-height: 100vh;
+	padding-left: 50%;
+	box-sizing: border-box;
+	background: #fff;
+	color: #1d2327;
+}
+
+/* ---- Photo panel ---- */
+.icmm-login-hero {
+	position: fixed;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 50%;
+	overflow: hidden;
+	background: var(--icmm-main);
+	color: var(--icmm-on-main);
+}
+
+.icmm-login-hero::before,
+.icmm-login-hero::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.icmm-login-hero::before {
+	background: var(--icmm-login-photo) center / cover no-repeat;
+	animation: icmm-login-zoom 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.icmm-login-hero::after {
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--icmm-main) 60%, transparent) 0%,
+		color-mix(in srgb, var(--icmm-main) 35%, transparent) 40%,
+		color-mix(in srgb, var(--icmm-main) 92%, transparent) 100%
+	);
+}
+
+.icmm-login-hero-inner {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 32px;
+	height: 100%;
+	padding: 48px;
+	box-sizing: border-box;
+}
+
+.icmm-login-hero-logo {
+	display: block;
+	width: auto;
+	max-width: 220px;
+	max-height: 72px;
+	object-fit: contain;
+	object-position: left center;
+}
+
+.icmm-login-hero-name {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.icmm-login-hero-text {
+	max-width: 480px;
+	animation: icmm-login-rise 0.6s ease 0.15s both;
+}
+
+.icmm-login-hero-label {
+	margin: 0 0 12px;
+	color: color-mix(in srgb, var(--icmm-accent) 40%, #fff);
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.icmm-login-hero-headline {
+	margin: 0;
+	color: var(--icmm-on-main);
+	font-size: 34px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+/* ---- Sign-in side ---- */
+body.icmm-login #login {
+	width: 100%;
+	max-width: 428px; /* 380px of form + 24px gutters */
+	margin: 0 auto;
+	padding: 48px 24px 16px;
+	box-sizing: border-box;
+}
+
+body.icmm-login #login h1 a {
+	width: 100%;
+	height: 64px;
+	margin: 0 0 28px;
+	background-image: var(--icmm-logo-light);
+	background-position: left center;
+	background-size: contain;
+}
+
+/* No light-background logo chosen: show the site name instead. */
+body.icmm-login.icmm-login-no-logo #login h1 a {
+	height: auto;
+	background: none;
+	text-indent: 0;
+	color: var(--icmm-main);
+	font-size: 22px;
+	font-weight: 700;
+	line-height: 1.3;
+	text-align: left;
+	overflow: visible;
+}
+
+body.icmm-login form {
+	margin-top: 0;
+	padding: 28px;
+	border: 1px solid var(--icmm-line);
+	border-radius: 16px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+body.icmm-login label {
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+body.icmm-login form .input,
+body.icmm-login input[type="text"],
+body.icmm-login input[type="password"],
+body.icmm-login input[type="email"] {
+	min-height: 48px;
+	padding: 0 14px;
+	border: 1.5px solid #c3c4c7;
+	border-radius: 10px;
+	font-size: 16px;
+	box-shadow: none;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.icmm-login form .input:focus,
+body.icmm-login input[type="text"]:focus,
+body.icmm-login input[type="password"]:focus,
+body.icmm-login input[type="email"]:focus {
+	border-color: var(--icmm-accent);
+	box-shadow: 0 0 0 4px var(--icmm-accent-soft);
+	outline: none;
+}
+
+body.icmm-login .button.wp-hide-pw {
+	height: 48px;
+	min-width: 48px;
+	color: var(--icmm-link);
+}
+
+body.icmm-login .button.wp-hide-pw:focus {
+	border-color: var(--icmm-accent);
+	box-shadow: 0 0 0 2px var(--icmm-accent);
+}
+
+body.icmm-login input[type="checkbox"]:focus {
+	border-color: var(--icmm-accent);
+	box-shadow: 0 0 0 2px var(--icmm-accent-soft);
+}
+
+body.icmm-login .forgetmenot {
+	float: none;
+	margin-bottom: 18px;
+}
+
+body.icmm-login .submit {
+	clear: both;
+}
+
+body.icmm-login .button-primary,
+body.icmm-login.wp-core-ui .button-primary {
+	float: none;
+	width: 100%;
+	min-height: 48px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--icmm-main);
+	color: var(--icmm-on-main);
+	font-size: 15px;
+	font-weight: 600;
+	text-shadow: none;
+	box-shadow: none;
+	transition: background 0.2s ease;
+}
+
+body.icmm-login .button-primary:hover,
+body.icmm-login .button-primary:focus,
+body.icmm-login.wp-core-ui .button-primary:hover,
+body.icmm-login.wp-core-ui .button-primary:focus {
+	background: var(--icmm-accent);
+	color: var(--icmm-on-accent);
+	box-shadow: 0 0 0 3px var(--icmm-accent-soft);
+}
+
+body.icmm-login #nav,
+body.icmm-login #backtoblog {
+	margin: 18px 0 0;
+	padding: 0 4px;
+	font-size: 14px;
+}
+
+body.icmm-login #nav a,
+body.icmm-login #backtoblog a,
+body.icmm-login .privacy-policy-page-link a,
+body.icmm-login .icmm-login-support a {
+	color: var(--icmm-link);
+}
+
+body.icmm-login #nav a:hover,
+body.icmm-login #backtoblog a:hover {
+	color: var(--icmm-main);
+}
+
+body.icmm-login #login_error,
+body.icmm-login .message,
+body.icmm-login .success,
+body.icmm-login .notice {
+	border-radius: 10px;
+	box-shadow: none;
+	border: 1px solid var(--icmm-line);
+	border-left-width: 4px;
+}
+
+body.icmm-login .message {
+	border-left-color: var(--icmm-accent);
+}
+
+.icmm-login-support {
+	width: calc(100% - 48px);
+	max-width: 380px;
+	margin: 8px auto 32px;
+	padding: 16px 4px 0;
+	box-sizing: border-box;
+	border-top: 1px solid var(--icmm-line);
+	color: #50575e;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+body.icmm-login .privacy-policy-page-link,
+body.icmm-login .language-switcher {
+	width: calc(100% - 48px);
+	max-width: 380px;
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: 4px;
+	padding-right: 4px;
+	box-sizing: border-box;
+	text-align: left;
+}
+
+body.icmm-login .language-switcher #language-switcher {
+	justify-content: flex-start;
+}
+
+@keyframes icmm-login-zoom {
+	from {
+		transform: scale(1.06);
+	}
+	to {
+		transform: none;
+	}
+}
+
+@keyframes icmm-login-rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.icmm-login-hero::before,
+	.icmm-login-hero-text {
+		animation: none;
+	}
+}
+
+/* Phones and small tablets: photo becomes a band across the top. */
+@media (max-width: 900px) {
+	body.icmm-login {
+		justify-content: flex-start;
+		padding-left: 0;
+	}
+	.icmm-login-hero {
+		position: relative;
+		width: auto;
+		min-height: 220px;
+	}
+	.icmm-login-hero-inner {
+		min-height: 220px;
+		padding: 28px 24px;
+	}
+	.icmm-login-hero-logo {
+		max-height: 52px;
+	}
+	.icmm-login-hero-headline {
+		font-size: 24px;
+	}
+	body.icmm-login #login {
+		padding-top: 32px;
+	}
+	body.icmm-login #login h1 a {
+		display: none;
+	}
+}

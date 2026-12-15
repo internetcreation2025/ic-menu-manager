@@ -31,6 +31,7 @@ class ICMM_Admin {
 		add_action( 'admin_post_icmm_save_order', array( $this, 'handle_save_order' ) );
 		add_action( 'admin_post_icmm_save_user', array( $this, 'handle_save_user' ) );
 		add_action( 'admin_post_icmm_bulk_assign', array( $this, 'handle_bulk_assign' ) );
+		add_action( 'admin_post_icmm_save_branding', array( $this, 'handle_save_branding' ) );
 		add_filter( 'plugin_action_links_' . ICMM_BASENAME, array( $this, 'action_links' ) );
 		add_filter( 'manage_users_columns', array( $this, 'users_column' ) );
 		add_filter( 'manage_users_custom_column', array( $this, 'users_column_content' ), 10, 3 );
@@ -72,7 +73,12 @@ class ICMM_Admin {
 			return;
 		}
 		wp_enqueue_style( 'icmm-admin', ICMM_URL . 'assets/admin.css', array(), ICMM_VERSION );
-		wp_enqueue_script( 'icmm-admin', ICMM_URL . 'assets/admin.js', array(), ICMM_VERSION, true );
+		$deps = array();
+		if ( isset( $_GET['tab'] ) && 'branding' === sanitize_key( $_GET['tab'] ) ) {
+			wp_enqueue_media(); // Media Library picker for logos and photos.
+			$deps[] = 'media-editor';
+		}
+		wp_enqueue_script( 'icmm-admin', ICMM_URL . 'assets/admin.js', $deps, ICMM_VERSION, true );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -207,6 +213,8 @@ class ICMM_Admin {
 			'hide_notices'    => ! empty( $_POST['hide_notices'] ),
 			'dashboard'       => ! empty( $_POST['dashboard'] ),
 			'dashboard_tiles' => isset( $_POST['dashboard_tiles'] ) ? (array) wp_unslash( $_POST['dashboard_tiles'] ) : array(),
+			'branded'         => ! empty( $_POST['branded'] ),
+			'tile_text'       => isset( $_POST['tile_text'] ) ? (array) wp_unslash( $_POST['tile_text'] ) : array(),
 		);
 		if ( '' === trim( $raw['name'] ) ) {
 			$this->redirect( array( 'tab' => 'groups', 'action' => 'new', 'icmm_status' => 'noname' ) );
@@ -271,6 +279,19 @@ class ICMM_Admin {
 		$this->redirect( array( 'tab' => 'assignments', 'icmm_status' => ( '' === $gid ? 'bulk_removed' : 'bulk' ), 'n' => $count ) );
 	}
 
+	public function handle_save_branding() {
+		$this->verify( 'icmm_save_branding' );
+		$raw = array();
+		foreach ( array_keys( ICMM_Branding::defaults() ) as $key ) {
+			$raw[ $key ] = isset( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : '';
+		}
+		// Tickboxes send nothing when unticked.
+		$raw['enabled']         = ! empty( $_POST['enabled'] );
+		$raw['login_back_link'] = ! empty( $_POST['login_back_link'] );
+		ICMM_Branding::save( $raw );
+		$this->redirect( array( 'tab' => 'branding', 'icmm_status' => 'branding' ) );
+	}
+
 	/* ---------------------------------------------------------------------
 	 * Rendering
 	 * ------------------------------------------------------------------- */
@@ -309,9 +330,12 @@ class ICMM_Admin {
 		$this->tab_link( 'groups', __( 'Groups', 'ic-menu-manager' ), $tab );
 		$this->tab_link( 'assignments', __( 'Assignments', 'ic-menu-manager' ), $tab );
 		$this->tab_link( 'order', __( 'Menu Order', 'ic-menu-manager' ), $tab );
+		$this->tab_link( 'branding', __( 'Branding', 'ic-menu-manager' ), $tab );
 		echo '</nav>';
 
-		if ( 'assignments' === $tab ) {
+		if ( 'branding' === $tab ) {
+			$this->render_branding();
+		} elseif ( 'assignments' === $tab ) {
 			$this->render_assignments();
 		} elseif ( 'order' === $tab ) {
 			$this->render_order();
@@ -340,6 +364,7 @@ class ICMM_Admin {
 			'noname'  => array( 'error', __( 'Please give the group a name.', 'ic-menu-manager' ) ),
 			'order'   => array( 'success', __( 'Menu order saved.', 'ic-menu-manager' ) ),
 			'oreset'  => array( 'success', __( 'Menu order reset to the WordPress default.', 'ic-menu-manager' ) ),
+			'branding' => array( 'success', __( 'Branding saved.', 'ic-menu-manager' ) ),
 		);
 		if ( isset( $map[ $status ] ) ) {
 			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $map[ $status ][0] ), esc_html( $map[ $status ][1] ) );
@@ -476,14 +501,24 @@ class ICMM_Admin {
 		echo '<p class="description">' . esc_html__( 'Hides the notice banners plugins and WordPress add, on every admin screen for this group. Save messages such as “Post updated” still show.', 'ic-menu-manager' ) . '</p>';
 		echo '<label class="icmm-bar"><input type="checkbox" name="dashboard" value="1" class="icmm-dash-toggle" ' . checked( $group['dashboard'], true, false ) . '> <strong>' . esc_html__( 'Use the shortcut dashboard', 'ic-menu-manager' ) . '</strong></label>';
 		echo '<p class="description">' . esc_html__( 'Replaces the Dashboard with a greeting and a tile for each section ticked below. Tiles follow the Menu Order.', 'ic-menu-manager' ) . '</p>';
+		echo '<label class="icmm-bar"><input type="checkbox" name="branded" value="1" class="icmm-branded-toggle" ' . checked( $group['branded'], true, false ) . '> <strong>' . esc_html__( 'Use the branded look', 'ic-menu-manager' ) . '</strong></label>';
+		echo '<p class="description">' . esc_html__( 'Gives this group the logo, colours, footer and branded dashboard set on the Branding tab. Only works once branding is switched on there.', 'ic-menu-manager' ) . '</p>';
 		echo '<div class="icmm-tile-opts">';
 		echo '<h4>' . esc_html__( 'Dashboard tiles', 'ic-menu-manager' ) . '</h4>';
 		foreach ( (array) $catalog['menu'] as $item ) {
 			if ( 'index.php' === $item['slug'] || self::SLUG === $item['slug'] ) {
 				continue;
 			}
-			$tile_checked = in_array( $item['slug'], $group['dashboard_tiles'], true );
-			echo '<label class="icmm-bar"><input type="checkbox" class="icmm-tile-cb" name="dashboard_tiles[]" value="' . esc_attr( $item['slug'] ) . '" ' . checked( $tile_checked, true, false ) . '> ' . esc_html( $item['title'] ) . '</label>';
+			$slug         = $item['slug'];
+			$tile_checked = in_array( $slug, $group['dashboard_tiles'], true );
+			$text         = isset( $group['tile_text'][ $slug ] ) ? $group['tile_text'][ $slug ] : array( 'label' => '', 'desc' => '' );
+			echo '<div class="icmm-tile-row">';
+			echo '<label class="icmm-bar"><input type="checkbox" class="icmm-tile-cb" name="dashboard_tiles[]" value="' . esc_attr( $slug ) . '" ' . checked( $tile_checked, true, false ) . '> ' . esc_html( $item['title'] ) . '</label>';
+			echo '<div class="icmm-tile-text">';
+			echo '<input type="text" name="tile_text[' . esc_attr( $slug ) . '][label]" value="' . esc_attr( $text['label'] ) . '" placeholder="' . esc_attr( $item['title'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: menu name */ __( 'Tile name for %s', 'ic-menu-manager' ), $item['title'] ) ) . '" maxlength="60">';
+			echo '<input type="text" name="tile_text[' . esc_attr( $slug ) . '][desc]" value="' . esc_attr( $text['desc'] ) . '" placeholder="' . esc_attr__( 'Short description (optional)', 'ic-menu-manager' ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: menu name */ __( 'Tile description for %s', 'ic-menu-manager' ), $item['title'] ) ) . '" maxlength="120">';
+			echo '</div>';
+			echo '</div>';
 		}
 		echo '<p class="description">' . esc_html__( 'Sections blocked in the Admin Sidebar panel can’t be shown as tiles.', 'ic-menu-manager' ) . '</p>';
 		echo '</div>';
@@ -494,6 +529,145 @@ class ICMM_Admin {
 		echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save Group', 'ic-menu-manager' ) . '</button> ';
 		echo '<a href="' . esc_url( add_query_arg( array( 'page' => self::SLUG, 'tab' => 'groups' ), admin_url( 'admin.php' ) ) ) . '" class="button">' . esc_html__( 'Cancel', 'ic-menu-manager' ) . '</a></p>';
 		echo '</form>';
+	}
+
+	/* ---- Branding tab (v1.4.0) ---- */
+
+	private function render_branding() {
+		$s       = ICMM_Branding::get();
+		$palette = ICMM_Branding::palette( $s );
+
+		echo '<p class="description icmm-intro">' . esc_html__( 'Give this site’s admin area the client’s own logo and colours, a branded login page and a richer dashboard. These settings belong to this site only.', 'ic-menu-manager' ) . '</p>';
+
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="icmm-branding">';
+		wp_nonce_field( 'icmm_save_branding' );
+		echo '<input type="hidden" name="action" value="icmm_save_branding">';
+
+		/* Master switch */
+		echo '<div class="icmm-card icmm-switch-card' . ( $s['enabled'] ? ' is-on' : '' ) . '">';
+		echo '<label class="icmm-switch"><input type="checkbox" name="enabled" value="1" ' . checked( $s['enabled'], true, false ) . '> <span class="icmm-switch-track" aria-hidden="true"></span> <strong>' . esc_html__( 'Brand this site’s admin area', 'ic-menu-manager' ) . '</strong></label>';
+		echo '<p class="description">' . esc_html__( 'When this is off, everything below is kept but nothing is applied: the login page and admin look like standard WordPress.', 'ic-menu-manager' ) . '</p>';
+		$branded_groups = array();
+		foreach ( ICMM_Groups::all() as $gid => $g ) {
+			$g = ICMM_Groups::normalise( $g );
+			if ( $g['branded'] ) {
+				$branded_groups[ $gid ] = $g['name'];
+			}
+		}
+		echo '<p class="icmm-who"><strong>' . esc_html__( 'Who sees it:', 'ic-menu-manager' ) . '</strong> ';
+		echo esc_html__( 'the login page is branded for everyone.', 'ic-menu-manager' ) . ' ';
+		if ( $branded_groups ) {
+			$links = array();
+			foreach ( $branded_groups as $gid => $name ) {
+				$links[] = '<a href="' . esc_url( $this->edit_url( $gid ) ) . '">' . esc_html( $name ) . '</a>';
+			}
+			/* translators: %s: list of group names */
+			echo wp_kses( sprintf( __( 'Inside the admin: users in %s.', 'ic-menu-manager' ), implode( ', ', $links ) ), array( 'a' => array( 'href' => array() ) ) );
+		} else {
+			echo esc_html__( 'Inside the admin: nobody yet. Tick “Use the branded look” on a group to choose who gets it.', 'ic-menu-manager' );
+		}
+		echo '</p>';
+		echo '</div>';
+
+		echo '<div class="icmm-brand-grid">';
+		echo '<div class="icmm-brand-fields">';
+
+		/* Identity */
+		echo '<section class="icmm-card"><h2>' . esc_html__( 'Logo', 'ic-menu-manager' ) . '</h2>';
+		echo '<div class="icmm-media-pair">';
+		$this->media_field( 'logo_light_id', $s['logo_light_id'], __( 'For light backgrounds', 'ic-menu-manager' ), __( 'Shown above the sign-in form.', 'ic-menu-manager' ), false );
+		$this->media_field( 'logo_dark_id', $s['logo_dark_id'], __( 'For dark backgrounds', 'ic-menu-manager' ), __( 'Shown at the top of the sidebar and on the login photo. Usually a white version.', 'ic-menu-manager' ), true );
+		echo '</div></section>';
+
+		/* Colours */
+		echo '<section class="icmm-card"><h2>' . esc_html__( 'Colours', 'ic-menu-manager' ) . '</h2>';
+		echo '<div class="icmm-colours">';
+		$this->colour_field( 'colour_main', $s['colour_main'], __( 'Main colour', 'ic-menu-manager' ), __( 'Sidebar, top bar and headings.', 'ic-menu-manager' ) );
+		$this->colour_field( 'colour_accent', $s['colour_accent'], __( 'Accent colour', 'ic-menu-manager' ), __( 'Buttons, links and the selected menu item.', 'ic-menu-manager' ) );
+		echo '</div>';
+		echo '<p class="description">' . esc_html__( 'Lighter and darker shades are worked out for you. If white text would be hard to read on a colour, dark text is used instead.', 'ic-menu-manager' ) . '</p>';
+		echo '</section>';
+
+		/* Login page */
+		echo '<section class="icmm-card"><h2>' . esc_html__( 'Login page', 'ic-menu-manager' ) . '</h2>';
+		$this->media_field( 'login_photo_id', $s['login_photo_id'], __( 'Photo', 'ic-menu-manager' ), __( 'Fills the left half of the login page, tinted with the main colour. Landscape, at least 1600 pixels wide.', 'ic-menu-manager' ), false, true );
+		$this->text_field( 'login_label', $s['login_label'], __( 'Small label', 'ic-menu-manager' ), __( 'e.g. WEBSITE EDITOR', 'ic-menu-manager' ), 40 );
+		$this->text_field( 'login_headline', $s['login_headline'], __( 'Headline', 'ic-menu-manager' ), __( 'e.g. Keep your website up to date, in a few clicks.', 'ic-menu-manager' ), 120 );
+		echo '<label class="icmm-check"><input type="checkbox" name="login_back_link" value="1" ' . checked( $s['login_back_link'], true, false ) . '> ' . esc_html__( 'Show the “Back to the website” link', 'ic-menu-manager' ) . '</label>';
+		echo '</section>';
+
+		/* Live-site card */
+		echo '<section class="icmm-card"><h2>' . esc_html__( 'Live website card', 'ic-menu-manager' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'Shown on the branded dashboard, with a button to open the website.', 'ic-menu-manager' ) . '</p>';
+		$this->media_field( 'site_photo_id', $s['site_photo_id'], __( 'Photo', 'ic-menu-manager' ), __( 'Can be the same as the login photo.', 'ic-menu-manager' ), false, true );
+		echo '<div class="icmm-field"><label for="icmm-site_url">' . esc_html__( 'Website address', 'ic-menu-manager' ) . '</label>';
+		echo '<input type="url" id="icmm-site_url" name="site_url" class="regular-text" value="' . esc_attr( $s['site_url'] ) . '" placeholder="' . esc_attr( home_url( '/' ) ) . '">';
+		echo '<p class="description">' . esc_html__( 'Leave empty to use this WordPress site’s address. Fill it in when the public website lives somewhere else (a headless site).', 'ic-menu-manager' ) . '</p></div>';
+		echo '</section>';
+
+		/* Support */
+		echo '<section class="icmm-card"><h2>' . esc_html__( 'Support details', 'ic-menu-manager' ) . '</h2>';
+		echo '<p class="description">' . esc_html__( 'Shown in the dashboard “Need a hand?” card, the admin footer and under the sign-in form.', 'ic-menu-manager' ) . '</p>';
+		$this->text_field( 'support_heading', $s['support_heading'], __( 'Card heading', 'ic-menu-manager' ), __( 'Need a hand?', 'ic-menu-manager' ), 60 );
+		$this->text_field( 'support_text', $s['support_text'], __( 'One line of text', 'ic-menu-manager' ), __( 'e.g. Internet Creation look after this website. Get in touch any time.', 'ic-menu-manager' ), 200 );
+		echo '<div class="icmm-field-row">';
+		$this->text_field( 'support_phone', $s['support_phone'], __( 'Phone', 'ic-menu-manager' ), '', 40, 'tel' );
+		$this->text_field( 'support_email', $s['support_email'], __( 'Email', 'ic-menu-manager' ), '', 100, 'email' );
+		echo '</div>';
+		echo '</section>';
+
+		echo '</div>'; // fields
+
+		/* Live preview */
+		$style = '';
+		foreach ( $palette as $key => $val ) {
+			$style .= '--icmm-' . $key . ':' . $val . ';';
+		}
+		echo '<aside class="icmm-card icmm-preview-card"><h2>' . esc_html__( 'Preview', 'ic-menu-manager' ) . '</h2>';
+		echo '<div class="icmm-brand-preview" style="' . esc_attr( $style ) . '" aria-hidden="true">';
+		echo '<div class="icmm-pv-side"><span class="icmm-pv-logo">' . ( $s['logo_dark_id'] ? '<img src="' . esc_url( ICMM_Branding::image_url( $s['logo_dark_id'], 'medium' ) ) . '" alt="">' : '' ) . '</span>';
+		echo '<span class="icmm-pv-item is-active">' . esc_html__( 'Dashboard', 'ic-menu-manager' ) . '</span><span class="icmm-pv-item">' . esc_html__( 'Pages', 'ic-menu-manager' ) . '</span><span class="icmm-pv-item">' . esc_html__( 'Media', 'ic-menu-manager' ) . '</span></div>';
+		echo '<div class="icmm-pv-main"><span class="icmm-pv-title">' . esc_html__( 'What would you like to update today?', 'ic-menu-manager' ) . '</span><span class="icmm-pv-tile"></span><span class="icmm-pv-tile"></span><span class="icmm-pv-button">' . esc_html__( 'Save', 'ic-menu-manager' ) . '</span></div>';
+		echo '</div>';
+		echo '<p class="description">' . esc_html__( 'Colours update as you pick them. Save to see the real thing.', 'ic-menu-manager' ) . '</p>';
+		echo '</aside>';
+
+		echo '</div>'; // grid
+
+		echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save Branding', 'ic-menu-manager' ) . '</button></p>';
+		echo '</form>';
+	}
+
+	/** Media Library picker: hidden ID field, preview, Choose / Remove buttons. */
+	private function media_field( $name, $id, $label, $help, $dark = false, $wide = false ) {
+		$url = ICMM_Branding::image_url( $id, 'medium' );
+		echo '<div class="icmm-media' . ( $dark ? ' is-dark' : '' ) . ( $wide ? ' is-wide' : '' ) . '" data-title="' . esc_attr( $label ) . '">';
+		echo '<span class="icmm-media-label">' . esc_html( $label ) . '</span>';
+		echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $id ? $id : '' ) . '">';
+		echo '<div class="icmm-media-preview">';
+		if ( $url ) {
+			echo '<img src="' . esc_url( $url ) . '" alt="">';
+		} else {
+			echo '<span class="icmm-media-empty">' . esc_html__( 'No image chosen', 'ic-menu-manager' ) . '</span>';
+		}
+		echo '</div>';
+		echo '<p class="icmm-media-actions"><button type="button" class="button icmm-media-pick">' . esc_html( $id ? __( 'Change image', 'ic-menu-manager' ) : __( 'Choose image', 'ic-menu-manager' ) ) . '</button> ';
+		echo '<button type="button" class="button-link icmm-media-clear"' . ( $id ? '' : ' hidden' ) . '>' . esc_html__( 'Remove', 'ic-menu-manager' ) . '</button></p>';
+		echo '<p class="description">' . esc_html( $help ) . '</p>';
+		echo '</div>';
+	}
+
+	private function colour_field( $name, $value, $label, $help ) {
+		echo '<div class="icmm-colour">';
+		echo '<label for="icmm-' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>';
+		echo '<span class="icmm-colour-input"><input type="color" id="icmm-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" data-role="' . esc_attr( $name ) . '"> <code class="icmm-colour-hex">' . esc_html( $value ) . '</code></span>';
+		echo '<p class="description">' . esc_html( $help ) . '</p>';
+		echo '</div>';
+	}
+
+	private function text_field( $name, $value, $label, $placeholder, $max, $type = 'text' ) {
+		echo '<div class="icmm-field"><label for="icmm-' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>';
+		echo '<input type="' . esc_attr( $type ) . '" id="icmm-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" class="regular-text" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $placeholder ) . '" maxlength="' . (int) $max . '"></div>';
 	}
 
 	private function render_order() {

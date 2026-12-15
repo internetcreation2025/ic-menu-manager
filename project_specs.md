@@ -128,6 +128,130 @@ None.
 - Group blocking Dashboard + Profile no longer loops.
 - No PHP warnings, no console errors; checked desktop and phone width.
 
+## Admin Branding (v1.4.0, APPROVED 15 Dec 2026)
+
+### What it does & who uses it
+Lets IC give each client site its own branded admin area: the client's logo and colours, a branded login page, and a richer welcome dashboard. It's based on the Yeates Physio mock-up (claude.ai/artifact/GxgiqffWtHmPf7GFA5o6Pk).
+
+**Off by default, per site.** The settings live in that site's own database, so every client is different. When a site updates to v1.4.0, nothing changes until IC opens the Branding tab on that site and switches it on.
+
+### Pages & flows
+**New tab "Branding"** in Menu Manager, which only unrestricted admins can reach, like the other tabs.
+- **Master switch:** "Brand this site's admin area". It's off by default. When it's off, every setting below is kept but none of it is applied.
+- **Identity:**
+  - Logo for light backgrounds (used on the login page)
+  - Logo for dark backgrounds (used in the sidebar)
+  - Both are chosen from the Media Library.
+- **Colours:**
+  - **Main colour:** sidebar and headings, e.g. Yeates navy #14285a.
+  - **Accent colour:** buttons, links, the active menu item, e.g. #2a6aa5.
+  - Live preview swatch.
+  - The plugin works out hover and tint shades itself, and checks that the white text stays readable.
+- **Login page:**
+  - Photo, chosen from the Media Library.
+  - Small label, e.g. "WEBSITE EDITOR".
+  - Headline, e.g. "Keep your website up to date, in a few clicks."
+  - On/off for the "Back to the website" link.
+- **Support card:**
+  - Heading, e.g. "Need a hand?"
+  - Phone, email, and one line of text.
+  - It shows on the dashboard and in the admin footer.
+- **Live-site card:**
+  - Photo, which can be the same as the login photo.
+  - Website address. Defaults to the site address; can be set separately for headless sites, e.g. philipyeates.co.uk rather than admin.philipyeates.co.uk.
+- **Who sees the branded admin:**
+  - The login page is branded for everyone, because nobody is signed in yet.
+  - Inside wp-admin, it's per group: new tickbox "Use the branded look" in group panel C. IC's own unrestricted logins keep the standard WordPress look, so it's always obvious which view you're in.
+
+**Group builder, panel C additions** (per group, so different user types can get different tiles):
+- "Use the branded look" tickbox.
+- Each ticked dashboard tile gets two optional text boxes:
+  - **Label:** e.g. "Our team" instead of the menu name "Team".
+  - **Short description:** e.g. "Profiles, photos and qualifications".
+
+### What the client sees
+- **Login page:**
+  - Split screen. The photo on the left with a dark tint in the main colour, the light logo, the label and the headline. The sign-in form sits on a white panel on the right.
+  - It stays the standard WordPress login underneath, with only the styling and text changed. That keeps password reset, 2FA plugins and security plugins working.
+- **Sidebar and top bar:**
+  - The sidebar is in the main colour, with the dark-background logo at the top.
+  - The active item and hovers use the accent colour.
+  - The top admin bar is restyled to match and shows "View the website".
+- **Dashboard:** the existing shortcut dashboard, upgraded to the mock-up layout.
+  - **Header:** greeting and the heading "What would you like to update today?"
+  - **Tiles:** each tile shows its icon, label, description and an automatic count, e.g. "3 published", for sections that are a post type.
+  - **Right-hand column:**
+    - **"Your website is live" card:** photo plus a "View the website" button.
+    - **"Recently updated":** the last 5 things this user is allowed to edit, with links.
+    - **Support card.**
+- **Footer:** "Website by Internet Creation" plus the support phone and email, replacing "Thank you for creating with WordPress".
+- **Fonts:** the WordPress system font stays. No Google Fonts are loaded in the admin, so nothing is sent to Google.
+
+### Data model
+- **New option `icmm_branding`.** It only exists once the tab is saved; no option means branding is off.
+  ```
+  enabled: bool
+  logo_light_id: int
+  logo_dark_id: int
+  colour_main: hex
+  colour_accent: hex
+  login_photo_id: int
+  login_label: string
+  login_headline: string
+  login_back_link: bool
+  site_photo_id: int
+  site_url: url
+  support_heading: string
+  support_phone: string
+  support_email: email
+  support_text: string
+  ```
+- **New keys on each group** in `icmm_groups`, carried by `normalise()` and off or empty by default:
+  ```
+  branded: bool
+  tile_text: { menu slug: { label, desc } }
+  ```
+
+### Runtime behaviour
+New class `includes/class-icmm-branding.php`. It does nothing unless `icmm_branding.enabled` is true, and nothing at all under `ICMM_SAFE_MODE`.
+
+| Area | Hooks | What it does |
+|---|---|---|
+| Login | `login_body_class`, `login_enqueue_scripts`, `login_header`, `login_footer`, `login_headerurl`, `login_headertext`, `login_site_html_link` | Adds one stylesheet with inline colour variables, the photo panel (`login_header`), the support line (`login_footer`), the logo link and the "Back to" link. The re-login pop-up inside wp-admin keeps the plain look. |
+| Admin look | `admin_body_class`, `admin_enqueue_scripts`, `admin_bar_menu` | Only when the user's group has `branded` ticked. Adds one stylesheet that sets CSS variables from the colours (sidebar logo is a CSS background), and the "View the website" top-bar link. WordPress 7.x block editor brand colours are overridden too, so editor buttons use the accent. |
+| Footer | `admin_footer_text`, `update_footer` | Only when the user's group has `branded` ticked. |
+
+**Dashboard:** `ICMM_Dashboard::render()` uses the new layout when the group has `branded` ticked, and the v1.3.0 layout otherwise.
+
+**Counts and "Recently updated":** these use normal WordPress queries limited to what the user can edit, and are cached for one request.
+
+**Saving the Branding tab:**
+- Admin-only, nonce-checked.
+- Colours are checked to be valid hex.
+- Media IDs are checked to be images.
+- All text is sanitised.
+
+### Third-party services
+None.
+
+### Rollout
+1. Build and test on the dev site (malcolmduffin.temp-dns.com). Confirm that a site where branding has never been switched on looks exactly as it did on v1.3.0.
+2. Mike approves, then release v1.4.0 on GitHub. Fleet sites update but look unchanged.
+3. Yeates Physio (admin.philipyeates.co.uk):
+   - Fill in the Branding tab with the Yeates logo, colours, front door photo and IC support details.
+   - Tick "Use the branded look" plus tile text on the ic-client group.
+   - Mike reviews it before the client is told.
+
+### "Done" looks like
+- After updating, a site with branding never switched on looks identical to v1.3.0: login, sidebar, dashboard and footer.
+- With branding on:
+  - The login page shows the photo, logo and headline, and sign-in, "Lost your password" and a wrong-password error all still work and look right.
+  - A test client in a branded group sees the coloured sidebar with the logo, the new dashboard with tile labels, descriptions and counts, Recently updated, the support card and the branded footer.
+  - IC's unrestricted admin still sees standard WordPress.
+- Turning the master switch off puts everything back instantly, with the settings kept.
+- `ICMM_SAFE_MODE` turns it all off.
+- No PHP warnings and no console errors. Checked at desktop and phone widths.
+
 ## Out of scope for v1
 - Front-end (public site) navigation menus — wp-admin only.
 - Multisite network admin.

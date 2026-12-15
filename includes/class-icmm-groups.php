@@ -36,7 +36,28 @@ class ICMM_Groups {
 			'hide_notices'    => ! empty( $raw['hide_notices'] ),
 			'dashboard'       => ! empty( $raw['dashboard'] ),
 			'dashboard_tiles' => isset( $raw['dashboard_tiles'] ) ? array_values( array_unique( array_map( 'strval', (array) $raw['dashboard_tiles'] ) ) ) : array(),
+			// Admin Branding (v1.4.0). Off / empty by default.
+			'branded'         => ! empty( $raw['branded'] ),
+			'tile_text'       => self::normalise_tile_text( isset( $raw['tile_text'] ) ? $raw['tile_text'] : array() ),
 		);
+	}
+
+	/** { menu slug: { label, desc } }, keeping only tiles with some text. */
+	private static function normalise_tile_text( $raw ) {
+		$out = array();
+		foreach ( (array) $raw as $slug => $text ) {
+			$slug  = (string) $slug;
+			$label = isset( $text['label'] ) ? sanitize_text_field( $text['label'] ) : '';
+			$desc  = isset( $text['desc'] ) ? sanitize_text_field( $text['desc'] ) : '';
+			if ( '' === $slug || ( '' === $label && '' === $desc ) ) {
+				continue;
+			}
+			$out[ $slug ] = array(
+				'label' => mb_substr( $label, 0, 60 ),
+				'desc'  => mb_substr( $desc, 0, 120 ),
+			);
+		}
+		return $out;
 	}
 
 	private static function normalise_submenu( $submenu ) {

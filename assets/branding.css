@@ -1,0 +1,611 @@
+/*
+ * IC Menu Manager: branded admin look (v1.4.0).
+ * Only loaded for users whose group has "Use the branded look" ticked.
+ * The colour values (--icmm-*) are printed inline from the Branding tab.
+ */
+
+/* ---- WordPress theme colour (buttons, focus rings, block editor) ---- */
+body.icmm-branded.wp-admin {
+	--wp-admin-theme-color: var(--icmm-accent);
+	--wp-admin-theme-color--rgb: var(--icmm-accent-rgb);
+	--wp-admin-theme-color-darker-10: var(--icmm-accent-dark);
+	--wp-admin-theme-color-darker-20: var(--icmm-accent-dark);
+	background: var(--icmm-page);
+}
+
+/*
+ * The block editor (WordPress 7.x) wraps itself in an element whose inline
+ * style sets its own brand colours from the default colour scheme. Override
+ * only the brand ones so editor buttons and focus rings use the accent.
+ * Also set on body, for pop-ups the editor shows outside that wrapper.
+ */
+body.icmm-branded.wp-admin,
+body.icmm-branded [style*="--wp-admin-theme-color"],
+body.icmm-branded [style*="--wpds-color-background-interactive-brand"] {
+	--wp-admin-theme-color: var(--icmm-accent) !important;
+	--wp-admin-theme-color--rgb: var(--icmm-accent-rgb) !important;
+	--wp-admin-theme-color-darker-10: var(--icmm-accent-dark) !important;
+	--wp-admin-theme-color-darker-20: var(--icmm-accent-dark) !important;
+	--wp-components-color-accent: var(--icmm-accent) !important;
+	--wp-components-color-accent-darker-10: var(--icmm-accent-dark) !important;
+	--wp-components-color-accent-darker-20: var(--icmm-accent-dark) !important;
+	--wp-components-color-accent-inverted: var(--icmm-on-accent) !important;
+	--wpds-color-background-interactive-brand-strong: var(--icmm-accent) !important;
+	--wpds-color-background-interactive-brand-strong-active: var(--icmm-accent-dark) !important;
+	--wpds-color-foreground-interactive-brand-strong: var(--icmm-on-accent) !important;
+	--wpds-color-foreground-interactive-brand-strong-active: var(--icmm-on-accent) !important;
+	--wpds-color-background-interactive-brand-weak-active: var(--icmm-accent-soft) !important;
+	--wpds-color-foreground-interactive-brand: var(--icmm-link) !important;
+	--wpds-color-foreground-interactive-brand-active: var(--icmm-accent-dark) !important;
+	--wpds-color-background-thumb-brand: var(--icmm-accent) !important;
+	--wpds-color-background-thumb-brand-active: var(--icmm-accent) !important;
+	--wpds-color-stroke-focus: var(--icmm-accent) !important;
+	--wpds-color-stroke-interactive-brand: var(--icmm-accent) !important;
+	--wpds-color-stroke-interactive-brand-active: var(--icmm-accent-dark) !important;
+	--wpds-color-stroke-surface-brand-strong: var(--icmm-accent) !important;
+	--wpds-color-stroke-surface-brand: var(--icmm-accent-stroke) !important;
+	--wpds-color-background-surface-brand: var(--icmm-accent-faint) !important;
+}
+
+body.icmm-branded #wpwrap,
+body.icmm-branded #wpcontent {
+	background: var(--icmm-page);
+}
+
+body.icmm-branded #wpbody-content a:not(.button):not(.page-title-action):not(.icmm-bd-tile):not(.icmm-bd-button) {
+	color: var(--icmm-link);
+}
+
+body.icmm-branded .wp-core-ui .button-primary,
+body.icmm-branded.wp-core-ui .button-primary {
+	background: var(--icmm-accent);
+	border-color: var(--icmm-accent);
+	color: var(--icmm-on-accent);
+}
+
+body.icmm-branded .wp-core-ui .button-primary:hover,
+body.icmm-branded .wp-core-ui .button-primary:focus,
+body.icmm-branded.wp-core-ui .button-primary:hover,
+body.icmm-branded.wp-core-ui .button-primary:focus {
+	background: var(--icmm-accent-dark);
+	border-color: var(--icmm-accent-dark);
+	color: var(--icmm-on-accent);
+}
+
+body.icmm-branded .wp-core-ui .button:not(.button-primary),
+body.icmm-branded .page-title-action {
+	border-color: var(--icmm-accent);
+	color: var(--icmm-accent-dark);
+}
+
+/* ---- Sidebar ---- */
+body.icmm-branded #adminmenuback,
+body.icmm-branded #adminmenuwrap,
+body.icmm-branded #adminmenu {
+	background: var(--icmm-main);
+}
+
+/* The logo at the top of the sidebar. */
+body.icmm-branded.icmm-has-logo #adminmenuwrap::before {
+	content: "";
+	display: block;
+	height: 52px;
+	margin: 16px 14px 6px;
+	background: var(--icmm-logo-dark) left center / contain no-repeat;
+}
+
+body.icmm-branded.folded #adminmenuwrap::before {
+	display: none;
+}
+
+body.icmm-branded #adminmenu a,
+body.icmm-branded #adminmenu div.wp-menu-image::before,
+body.icmm-branded #collapse-button {
+	color: var(--icmm-on-main-muted);
+}
+
+body.icmm-branded #adminmenu li.menu-top:hover,
+body.icmm-branded #adminmenu li.opensub > a.menu-top,
+body.icmm-branded #adminmenu li > a.menu-top:focus {
+	background: var(--icmm-main-hover);
+	color: var(--icmm-on-main);
+}
+
+body.icmm-branded #adminmenu li.menu-top:hover div.wp-menu-image::before,
+body.icmm-branded #adminmenu li.opensub > a.menu-top div.wp-menu-image::before,
+body.icmm-branded #adminmenu li > a.menu-top:focus div.wp-menu-image::before,
+body.icmm-branded #collapse-button:hover,
+body.icmm-branded #collapse-button:focus {
+	color: var(--icmm-on-main);
+}
+
+/* Current section */
+body.icmm-branded #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu,
+body.icmm-branded #adminmenu li.current a.menu-top,
+body.icmm-branded #adminmenu .wp-has-current-submenu .wp-submenu .wp-submenu-head,
+body.icmm-branded #adminmenu .wp-menu-arrow,
+body.icmm-branded #adminmenu .wp-menu-arrow div {
+	background: var(--icmm-accent);
+	color: var(--icmm-on-accent);
+}
+
+body.icmm-branded #adminmenu li.wp-has-current-submenu div.wp-menu-image::before,
+body.icmm-branded #adminmenu li.current div.wp-menu-image::before,
+body.icmm-branded #adminmenu a.current:hover div.wp-menu-image::before,
+body.icmm-branded #adminmenu li.wp-has-current-submenu a:focus div.wp-menu-image::before,
+body.icmm-branded #adminmenu li.wp-has-current-submenu.opensub div.wp-menu-image::before,
+body.icmm-branded #adminmenu li:hover div.wp-menu-image::before {
+	color: inherit;
+}
+
+/* The little pointer from the current item into the page. */
+body.icmm-branded ul#adminmenu a.wp-has-current-submenu::after,
+body.icmm-branded ul#adminmenu > li.current > a.current::after {
+	border-right-color: var(--icmm-page);
+}
+
+/* Sub-menus */
+body.icmm-branded #adminmenu .wp-submenu,
+body.icmm-branded #adminmenu .wp-has-current-submenu .wp-submenu,
+body.icmm-branded #adminmenu .wp-has-current-submenu.opensub .wp-submenu,
+body.icmm-branded #adminmenu a.wp-has-current-submenu:focus + .wp-submenu,
+body.icmm-branded.folded #adminmenu .wp-has-current-submenu .wp-submenu {
+	background: var(--icmm-main-deep);
+}
+
+body.icmm-branded #adminmenu .wp-submenu a {
+	color: var(--icmm-on-main-muted);
+}
+
+body.icmm-branded #adminmenu .wp-submenu a:hover,
+body.icmm-branded #adminmenu .wp-submenu a:focus,
+body.icmm-branded #adminmenu .wp-submenu li.current a,
+body.icmm-branded #adminmenu .wp-submenu li.current a:hover,
+body.icmm-branded #adminmenu .wp-submenu li.current a:focus {
+	color: var(--icmm-on-main);
+}
+
+body.icmm-branded #adminmenu .wp-submenu li.current a {
+	font-weight: 600;
+}
+
+body.icmm-branded #adminmenu li.wp-has-submenu.wp-not-current-submenu.opensub:hover::after,
+body.icmm-branded #adminmenu li.wp-has-submenu.wp-not-current-submenu:focus-within::after {
+	border-right-color: var(--icmm-main-deep);
+}
+
+/* Count bubbles */
+body.icmm-branded #adminmenu .awaiting-mod,
+body.icmm-branded #adminmenu .update-plugins {
+	background: var(--icmm-accent);
+	color: var(--icmm-on-accent);
+}
+
+body.icmm-branded #adminmenu li.current a .awaiting-mod,
+body.icmm-branded #adminmenu li a.wp-has-current-submenu .update-plugins {
+	background: var(--icmm-main-deep);
+	color: var(--icmm-on-main);
+}
+
+/* ---- Top admin bar ---- */
+body.icmm-branded #wpadminbar {
+	background: var(--icmm-main);
+	border-bottom: 1px solid var(--icmm-on-main-faint);
+}
+
+body.icmm-branded #wpadminbar .ab-item,
+body.icmm-branded #wpadminbar a.ab-item,
+body.icmm-branded #wpadminbar > #wp-toolbar span.ab-label,
+body.icmm-branded #wpadminbar > #wp-toolbar span.noticon,
+body.icmm-branded #wpadminbar .ab-icon::before,
+body.icmm-branded #wpadminbar .ab-item::before,
+body.icmm-branded #wpadminbar .ab-item::after {
+	color: var(--icmm-on-main-muted);
+}
+
+body.icmm-branded #wpadminbar .ab-top-menu > li:hover > .ab-item,
+body.icmm-branded #wpadminbar .ab-top-menu > li.hover > .ab-item,
+body.icmm-branded #wpadminbar:not(.mobile) .ab-top-menu > li > .ab-item:focus,
+body.icmm-branded #wpadminbar.nojq .quicklinks .ab-top-menu > li > .ab-item:focus {
+	background: var(--icmm-main-hover);
+	color: var(--icmm-on-main);
+}
+
+body.icmm-branded #wpadminbar .ab-top-menu > li:hover > .ab-item::before,
+body.icmm-branded #wpadminbar .ab-top-menu > li.hover > .ab-item::before,
+body.icmm-branded #wpadminbar .ab-top-menu > li:hover .ab-icon::before,
+body.icmm-branded #wpadminbar .ab-top-menu > li.hover .ab-icon::before,
+body.icmm-branded #wpadminbar .ab-top-menu > li:hover .ab-label,
+body.icmm-branded #wpadminbar .ab-top-menu > li.hover .ab-label {
+	color: var(--icmm-on-main);
+}
+
+body.icmm-branded #wpadminbar .menupop .ab-sub-wrapper,
+body.icmm-branded #wpadminbar .shortlink-input {
+	background: var(--icmm-main-deep);
+}
+
+body.icmm-branded #wpadminbar .quicklinks .menupop ul li a,
+body.icmm-branded #wpadminbar .quicklinks .menupop ul li .ab-item,
+body.icmm-branded #wpadminbar .quicklinks .menupop.hover ul li a {
+	color: var(--icmm-on-main-muted);
+}
+
+body.icmm-branded #wpadminbar .quicklinks .menupop ul li a:hover,
+body.icmm-branded #wpadminbar .quicklinks .menupop ul li a:focus,
+body.icmm-branded #wpadminbar .quicklinks .menupop ul li a:hover strong {
+	color: var(--icmm-on-main);
+}
+
+/* "View the website" pill */
+body.icmm-branded #wpadminbar #wp-admin-bar-icmm-view-site > .ab-item {
+	height: 24px;
+	margin: 4px 8px;
+	padding: 0 12px;
+	border-radius: 999px;
+	background: var(--icmm-accent);
+	color: var(--icmm-on-accent);
+	line-height: 24px;
+}
+
+body.icmm-branded #wpadminbar #wp-admin-bar-icmm-view-site > .ab-item .ab-label {
+	display: block;
+	color: var(--icmm-on-accent);
+	font-weight: 600;
+	line-height: 24px;
+}
+
+body.icmm-branded #wpadminbar #wp-admin-bar-icmm-view-site:hover > .ab-item,
+body.icmm-branded #wpadminbar #wp-admin-bar-icmm-view-site > .ab-item:focus {
+	background: var(--icmm-accent-dark);
+	color: var(--icmm-on-accent);
+}
+
+/* ---- Footer ---- */
+body.icmm-branded #wpfooter {
+	color: #50575e;
+}
+
+body.icmm-branded .icmm-footer a {
+	color: var(--icmm-link);
+}
+
+/* ---- Branded dashboard ---- */
+.icmm-bd {
+	max-width: 1200px;
+	color: #1d2327;
+}
+
+.icmm-bd-head {
+	margin: 20px 0 28px;
+}
+
+.icmm-bd-eyebrow {
+	margin: 0 0 6px;
+	color: var(--icmm-link);
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+
+.icmm-bd .icmm-bd-title {
+	margin: 0;
+	padding: 0;
+	color: var(--icmm-main);
+	font-size: 32px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+
+.icmm-bd-sub {
+	margin: 8px 0 0;
+	color: #50575e;
+	font-size: 15px;
+}
+
+.icmm-bd-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 24px;
+	align-items: start;
+}
+
+/* Tiles */
+.icmm-bd-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: 16px;
+}
+
+.icmm-bd-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 150px;
+	padding: 22px 22px 20px;
+	box-sizing: border-box;
+	background: #fff;
+	border: 1px solid var(--icmm-line);
+	border-radius: 14px;
+	color: #1d2327;
+	text-decoration: none;
+	transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+	animation: icmm-bd-in 0.36s ease backwards;
+	animation-delay: calc(var(--icmm-i, 0) * 35ms);
+}
+
+.icmm-bd-tile:hover,
+.icmm-bd-tile:focus-visible {
+	color: #1d2327;
+	border-color: var(--icmm-accent);
+	box-shadow: 0 12px 28px rgba(16, 24, 40, 0.1);
+	transform: translateY(-3px);
+}
+
+.icmm-bd-tile:focus-visible {
+	outline: 2px solid var(--icmm-accent);
+	outline-offset: 2px;
+}
+
+.icmm-bd .icmm-tile-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin-bottom: 6px;
+	border-radius: 12px;
+	background: var(--icmm-accent-soft);
+	color: var(--icmm-link);
+}
+
+.icmm-bd .icmm-tile-icon .dashicons {
+	font-size: 22px;
+	width: 22px;
+	height: 22px;
+}
+
+.icmm-bd .icmm-tile-icon img {
+	width: 22px;
+	height: 22px;
+	object-fit: contain;
+}
+
+.icmm-bd .icmm-tile-svg {
+	display: block;
+	width: 22px;
+	height: 22px;
+	background-color: var(--icmm-link);
+	-webkit-mask: var(--icmm-svg) center / contain no-repeat;
+	mask: var(--icmm-svg) center / contain no-repeat;
+}
+
+.icmm-bd-tile-label {
+	padding-right: 24px;
+	color: var(--icmm-main);
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.icmm-bd-tile-desc {
+	color: #50575e;
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.icmm-bd-tile-count {
+	margin-top: auto;
+	padding-top: 4px;
+	color: var(--icmm-link);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.icmm-bd-tile-arrow {
+	position: absolute;
+	top: 22px;
+	right: 18px;
+	color: #a7aaad;
+	transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.icmm-bd-tile:hover .icmm-bd-tile-arrow,
+.icmm-bd-tile:focus-visible .icmm-bd-tile-arrow {
+	color: var(--icmm-accent);
+	transform: translateX(3px);
+}
+
+.icmm-bd-empty {
+	padding: 32px;
+	background: #fff;
+	border: 1px dashed var(--icmm-line);
+	border-radius: 14px;
+	color: #50575e;
+	text-align: center;
+}
+
+/* Side column */
+.icmm-bd-side {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.icmm-bd-card {
+	background: #fff;
+	border: 1px solid var(--icmm-line);
+	border-radius: 14px;
+	overflow: hidden;
+	animation: icmm-bd-in 0.36s ease 0.12s backwards;
+}
+
+.icmm-bd-card-body {
+	padding: 20px 22px;
+}
+
+.icmm-bd-card h2 {
+	margin: 0 0 10px;
+	color: var(--icmm-main);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.icmm-bd-live-photo {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+.icmm-bd-host {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 14px;
+	color: #50575e;
+	font-size: 14px;
+}
+
+.icmm-bd-dot {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: #00a32a;
+	box-shadow: 0 0 0 3px rgba(0, 163, 42, 0.15);
+}
+
+.icmm-bd-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 18px;
+	box-sizing: border-box;
+	border-radius: 999px;
+	background: var(--icmm-main);
+	color: var(--icmm-on-main);
+	font-weight: 600;
+	text-decoration: none;
+	transition: background 0.2s ease;
+}
+
+.icmm-bd-button:hover,
+.icmm-bd-button:focus {
+	background: var(--icmm-accent);
+	color: var(--icmm-on-accent);
+}
+
+.icmm-bd-button .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.icmm-bd-recent ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.icmm-bd-recent li {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 9px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+.icmm-bd-recent li:first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.icmm-bd-recent li a {
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.icmm-bd-recent li a:hover {
+	text-decoration: underline;
+}
+
+.icmm-bd-recent li span {
+	color: #646970;
+	font-size: 12px;
+}
+
+.icmm-bd-support {
+	background: var(--icmm-main);
+	border-color: var(--icmm-main);
+	color: var(--icmm-on-main-muted);
+}
+
+.icmm-bd-support h2 {
+	color: var(--icmm-on-main);
+}
+
+.icmm-bd-support p {
+	margin: 0 0 8px;
+	font-size: 14px;
+}
+
+.icmm-bd-support p:last-child {
+	margin-bottom: 0;
+}
+
+body.icmm-branded .icmm-bd-support a {
+	color: var(--icmm-on-main) !important;
+	font-weight: 600;
+}
+
+@keyframes icmm-bd-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.icmm-bd-tile,
+	.icmm-bd-card,
+	.icmm-bd-tile-arrow {
+		animation: none;
+		transition: none;
+	}
+	.icmm-bd-tile:hover,
+	.icmm-bd-tile:focus-visible {
+		transform: none;
+	}
+}
+
+@media (max-width: 1180px) {
+	.icmm-bd-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.icmm-bd-side {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.icmm-bd .icmm-bd-title {
+		font-size: 24px;
+	}
+	.icmm-bd-tiles {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+	}
+	.icmm-bd-tile {
+		min-height: 0;
+		padding: 18px;
+	}
+}

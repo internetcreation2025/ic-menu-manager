@@ -27,6 +27,17 @@ Each group has a **Dashboard** panel with two options:
 - **Hide admin notices:** removes the notice banners plugins and WordPress add, on every admin screen, for users in that group. Feedback WordPress prints inside the page itself ("Post updated", "Moved to the Bin") still shows.
 - **Use the shortcut dashboard:** replaces the Dashboard with a greeting, a "View website" button and one tile per ticked sidebar section. Tiles use the section's own icon and link, follow the Menu Order, and never show a section the group blocks.
 
+## Admin branding (v1.4.0)
+
+A **Branding** tab gives each client site its own branded admin area. It is **off by default**: a site that updates to v1.4.0 looks exactly the same until you open the tab on that site and switch it on. Settings are stored in that site's own database, so every client is different.
+
+- **Login page** (everyone, once switched on): the client's photo with a tint in their main colour, their logo, a small label and a headline, beside a restyled sign-in form. It is still the standard WordPress login underneath, so password reset, 2FA and security plugins keep working.
+- **Inside wp-admin** (only for groups with **Use the branded look** ticked): the sidebar and top bar take the main colour with the client's logo; buttons and links use the accent colour, including in the block editor; and the footer shows "Website by Internet Creation" plus the support phone and email.
+- **Branded dashboard** (groups with both the shortcut dashboard and the branded look): a greeting and "What would you like to update today?", tiles with your own name, a short description and an automatic count, a "Your website is live" card, "Recently updated" and a "Need a hand?" card.
+- **Colours:** pick a main and an accent colour. Hover and tint shades are worked out automatically, and dark text is used if white text would be hard to read.
+- **Headless sites:** set the Website address so "View the website" and "Back to…" point at the public site rather than the WordPress address.
+- Switching branding off keeps all the settings. `ICMM_SAFE_MODE` turns it off too.
+
 ## Safety
 
 Three layers stop you locking yourself out:
@@ -42,6 +53,7 @@ Stored via the Options API + user meta — no custom tables:
 - `icmm_catalog` — live snapshot of the sidebar/admin-bar items (for the builder).
 - `icmm_groups` — the groups.
 - `icmm_role_groups` — role → group map.
+- `icmm_branding` — this site's branding settings (v1.4.0; absent until the Branding tab is first saved).
 - user meta `icmm_group` — per-user assignment.
 
 Uninstall is conservative and keeps your data by default (see `uninstall.php`).
