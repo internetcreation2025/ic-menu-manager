@@ -310,7 +310,11 @@ class ICMM_Dashboard {
 		return '';
 	}
 
-	/** "3 published" for post-type sections, "12 files" for Media, else ''. */
+	/**
+	 * "3 published" for post-type sections, "12 files" for Media, else ''.
+	 * Private types (e.g. contact-form enquiries) never appear on the website,
+	 * so "published" means nothing for them; they get no count.
+	 */
 	private function count_for( $slug ) {
 		if ( 'upload.php' === $slug ) {
 			$n = (int) wp_count_posts( 'attachment' )->inherit;
@@ -319,6 +323,10 @@ class ICMM_Dashboard {
 		}
 		$type = $this->post_type_for( $slug );
 		if ( ! $type || ! post_type_exists( $type ) ) {
+			return '';
+		}
+		$object = get_post_type_object( $type );
+		if ( ! $object->public && ! $object->publicly_queryable ) {
 			return '';
 		}
 		$n = (int) wp_count_posts( $type )->publish;

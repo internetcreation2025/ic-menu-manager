@@ -179,7 +179,7 @@ Lets IC give each client site its own branded admin area: the client's logo and 
   - The top admin bar is restyled to match and shows "View the website".
 - **Dashboard:** the existing shortcut dashboard, upgraded to the mock-up layout.
   - **Header:** greeting and the heading "What would you like to update today?"
-  - **Tiles:** each tile shows its icon, label, description and an automatic count, e.g. "3 published", for sections that are a post type.
+  - **Tiles:** each tile shows its icon, label, description and an automatic count, e.g. "3 published", for sections that are a post type shown on the website. Private types, such as contact-form enquiries, get no count (v1.4.1).
   - **Right-hand column:**
     - **"Your website is live" card:** photo plus a "View the website" button.
     - **"Recently updated":** the last 5 things this user is allowed to edit, with links.
