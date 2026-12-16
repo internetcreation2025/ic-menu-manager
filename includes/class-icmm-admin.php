@@ -32,6 +32,7 @@ class ICMM_Admin {
 		add_action( 'admin_post_icmm_save_user', array( $this, 'handle_save_user' ) );
 		add_action( 'admin_post_icmm_bulk_assign', array( $this, 'handle_bulk_assign' ) );
 		add_action( 'admin_post_icmm_save_branding', array( $this, 'handle_save_branding' ) );
+		add_action( 'admin_post_icmm_save_analytics', array( $this, 'handle_save_analytics' ) );
 		add_filter( 'plugin_action_links_' . ICMM_BASENAME, array( $this, 'action_links' ) );
 		add_filter( 'manage_users_columns', array( $this, 'users_column' ) );
 		add_filter( 'manage_users_custom_column', array( $this, 'users_column_content' ), 10, 3 );
@@ -297,6 +298,34 @@ class ICMM_Admin {
 	}
 
 	/**
+	 * Saves the Analytics tab, then tests the connection straight away so the
+	 * notice can say whether Google accepted the key.
+	 */
+	public function handle_save_analytics() {
+		$this->verify( 'icmm_save_analytics' );
+		$error = ICMM_Analytics::save(
+			isset( $_POST['property_id'] ) ? sanitize_text_field( wp_unslash( $_POST['property_id'] ) ) : '',
+			isset( $_POST['key'] ) ? wp_unslash( $_POST['key'] ) : '', // JSON; checked and trimmed to 3 fields in save().
+			! empty( $_POST['remove_key'] )
+		);
+		if ( '' !== $error ) {
+			set_transient( 'icmm_ga_notice', array( 'error', $error ), 60 );
+		} elseif ( ICMM_Analytics::configured() ) {
+			$sum = ICMM_Analytics::summary( true );
+			if ( is_wp_error( $sum ) ) {
+				/* translators: %s: Google's reason */
+				set_transient( 'icmm_ga_notice', array( 'error', sprintf( __( 'Saved, but Google refused: %s', 'ic-menu-manager' ), $sum->get_error_message() ) ), 60 );
+			} else {
+				/* translators: %s: number of visitors */
+				set_transient( 'icmm_ga_notice', array( 'success', sprintf( __( 'Connected: %s visitors in the last 28 days.', 'ic-menu-manager' ), number_format_i18n( $sum['visitors'] ) ) ), 60 );
+			}
+		} else {
+			set_transient( 'icmm_ga_notice', array( 'success', __( 'Saved. The dashboard card shows once both the property ID and the key are filled in.', 'ic-menu-manager' ) ), 60 );
+		}
+		$this->redirect( array( 'tab' => 'analytics' ) );
+	}
+
+	/**
 	 * Writes WordPress's own Site Icon setting (the same one as Customise →
 	 * Site Identity). Only acts when the choice changed. Returns false when
 	 * the image is refused (not square or under 512 × 512), keeping the old icon.
@@ -373,10 +402,13 @@ class ICMM_Admin {
 		$this->tab_link( 'assignments', __( 'Assignments', 'ic-menu-manager' ), $tab );
 		$this->tab_link( 'order', __( 'Menu Order', 'ic-menu-manager' ), $tab );
 		$this->tab_link( 'branding', __( 'Branding', 'ic-menu-manager' ), $tab );
+		$this->tab_link( 'analytics', __( 'Analytics', 'ic-menu-manager' ), $tab );
 		echo '</nav>';
 
 		if ( 'branding' === $tab ) {
 			$this->render_branding();
+		} elseif ( 'analytics' === $tab ) {
+			$this->render_analytics();
 		} elseif ( 'assignments' === $tab ) {
 			$this->render_assignments();
 		} elseif ( 'order' === $tab ) {
@@ -409,6 +441,11 @@ class ICMM_Admin {
 			'branding' => array( 'success', __( 'Branding saved.', 'ic-menu-manager' ) ),
 			'icon_bad' => array( 'error', __( 'Branding saved, but the site icon was not changed: it must be a square image at least 512 × 512 pixels.', 'ic-menu-manager' ) ),
 		);
+		$ga = get_transient( 'icmm_ga_notice' );
+		if ( is_array( $ga ) ) {
+			delete_transient( 'icmm_ga_notice' );
+			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $ga[0] ), esc_html( $ga[1] ) );
+		}
 		if ( isset( $map[ $status ] ) ) {
 			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $map[ $status ][0] ), esc_html( $map[ $status ][1] ) );
 		} elseif ( 'bulk' === $status || 'bulk_removed' === $status ) {
@@ -684,6 +721,37 @@ class ICMM_Admin {
 		echo '</div>'; // grid
 
 		echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save Branding', 'ic-menu-manager' ) . '</button></p>';
+		echo '</form>';
+	}
+
+	private function render_analytics() {
+		$s     = ICMM_Analytics::get();
+		$email = ICMM_Analytics::key_email();
+
+		echo '<p class="description icmm-intro">' . esc_html__( 'Show a Google Analytics summary (visitors, page views and the most visited pages over the last 28 days) on the branded dashboard. Only admins see this tab; the key is never shown again after saving.', 'ic-menu-manager' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="icmm-analytics">';
+		wp_nonce_field( 'icmm_save_analytics' );
+		echo '<input type="hidden" name="action" value="icmm_save_analytics">';
+
+		echo '<section class="icmm-card"><h2>' . esc_html__( 'Google Analytics', 'ic-menu-manager' ) . '</h2>';
+		echo '<div class="icmm-field"><label for="icmm-property_id">' . esc_html__( 'GA4 property ID', 'ic-menu-manager' ) . '</label>';
+		echo '<input type="text" inputmode="numeric" id="icmm-property_id" name="property_id" class="regular-text" value="' . esc_attr( $s['property_id'] ) . '" placeholder="123456789" maxlength="20">';
+		echo '<p class="description">' . esc_html__( 'Numbers only. In Google Analytics: Admin → Property details. Not the G-… measurement ID.', 'ic-menu-manager' ) . '</p></div>';
+
+		echo '<div class="icmm-field"><label for="icmm-key">' . esc_html__( 'Service account key', 'ic-menu-manager' ) . '</label>';
+		if ( $email ) {
+			/* translators: %s: service account email */
+			echo '<p class="icmm-key-saved"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> ' . esc_html( sprintf( __( 'Key saved for %s', 'ic-menu-manager' ), $email ) ) . '</p>';
+		}
+		echo '<textarea id="icmm-key" name="key" class="large-text code" rows="5" autocomplete="off" spellcheck="false" placeholder="' . esc_attr( $email ? __( 'Paste a new key here to replace the saved one', 'ic-menu-manager' ) : __( 'Paste the whole text of the JSON key file', 'ic-menu-manager' ) ) . '"></textarea>';
+		echo '<p class="description">' . esc_html__( 'Google Cloud → IAM & Admin → Service accounts → Keys → Add key → JSON. Then in Google Analytics → Admin → Property access management, add the service account’s email as a Viewer.', 'ic-menu-manager' ) . '</p>';
+		if ( $email ) {
+			echo '<label class="icmm-check"><input type="checkbox" name="remove_key" value="1"> ' . esc_html__( 'Remove the saved key (hides the dashboard card)', 'ic-menu-manager' ) . '</label>';
+		}
+		echo '</div>';
+		echo '</section>';
+
+		echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save and test', 'ic-menu-manager' ) . '</button></p>';
 		echo '</form>';
 	}
 

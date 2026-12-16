@@ -267,6 +267,9 @@ class ICMM_Dashboard {
 		echo '<a class="icmm-bd-button" href="' . esc_url( ICMM_Branding::website_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'View the website', 'ic-menu-manager' ) . ' <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'ic-menu-manager' ) . '</span></a>';
 		echo '</div></section>';
 
+		/* Website visitors (v1.6.0): admins with no group also see why it failed. */
+		ICMM_Analytics::render_card( current_user_can( 'manage_options' ) && '' === ICMM_Restrictions::instance()->effective_group_id( get_current_user_id() ) );
+
 		/* Recently updated */
 		$recent = $this->recent( $tile_text );
 		if ( $recent ) {

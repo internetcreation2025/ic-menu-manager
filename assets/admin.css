@@ -597,3 +597,17 @@
 		max-width: 420px;
 	}
 }
+
+/* Analytics tab (v1.6.0) */
+.icmm-analytics .icmm-card {
+	max-width: 760px;
+}
+
+.icmm-key-saved {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 4px 0 8px;
+	color: #00a32a;
+	font-weight: 600;
+}
