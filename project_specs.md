@@ -287,3 +287,8 @@ No new storage. The `site_icon` option is WordPress core. `icmm_branding` is unc
 - Front-end (public site) navigation menus — wp-admin only.
 - Multisite network admin.
 - Import/export of groups.
+
+## Fix: "Add new" blocked for every content type (v1.5.1, APPROVED 16 Dec 2026)
+- **Bug:** a group that blocks Posts (`edit.php`) also blocks its "Add New" submenu, `post-new.php`. The access guard matched `post-new.php` for every post type, so restricted users were redirected away from "Add new" on pages, team members, reviews and other custom types (found on Yeates).
+- **Fix:** the guard treats `post-new.php` like `edit.php`: blocked only for plain posts (no `post_type`, or `post_type=post`).
+- **Done looks like:** on Yeates, the IC Client user can open "Add new" for pages, team members, treatments, conditions and reviews; `post-new.php` (Posts) is still blocked. Release v1.5.1 on GitHub, then update Yeates.

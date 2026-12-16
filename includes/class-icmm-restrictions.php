@@ -170,7 +170,9 @@ class ICMM_Restrictions {
 
 		// File-based slug: plugins.php, options-general.php, theme-editor.php…
 		if ( $pagenow === $slug ) {
-			if ( 'edit.php' === $slug && ! empty( $_GET['post_type'] ) && 'post' !== $_GET['post_type'] ) {
+			// edit.php and post-new.php serve every post type. Blocking "Posts" (and its
+			// "Add New" submenu) must only block plain posts, not pages or custom types.
+			if ( in_array( $slug, array( 'edit.php', 'post-new.php' ), true ) && ! empty( $_GET['post_type'] ) && 'post' !== $_GET['post_type'] ) {
 				return false;
 			}
 			return true;
