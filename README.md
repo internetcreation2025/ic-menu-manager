@@ -39,18 +39,6 @@ A **Branding** tab gives each client site its own branded admin area. It is **of
 - **Site icon** (v1.5.0): set the browser-tab icon from the Branding tab. It saves to WordPress's own Site Icon setting (the same one as Customise → Site Identity), so it works whether or not branding is on, and on normal WordPress sites it shows on the public website too. It must be square and at least 512 × 512 pixels.
 - Switching branding off keeps all the settings. `ICMM_SAFE_MODE` turns it off too.
 
-## Website visitors card (v1.6.0)
-
-An **Analytics** tab (admins only) connects the site to Google Analytics 4 with a **service account** (a robot Google login). Once a property ID and key are saved, the branded dashboard shows a **Website visitors** card: visitors and page views for the last 28 days against the 28 before, and the 5 most visited pages. It replaces Site Kit.
-
-- Setup:
-  1. In Google Cloud, enable the **Google Analytics Data API** and create a service account with a JSON key.
-  2. In GA, go to Admin → Property access management and add the service account's email as a **Viewer**.
-  3. Paste the property ID and the key's text into the Analytics tab. **Save and test** checks the connection straight away.
-- The key is stored in `icmm_analytics` (not autoloaded) and never shown again after saving.
-- Figures are cached for 6 hours (a failure for 15 minutes).
-- No libraries: a JWT signed with OpenSSL, then the Analytics Data API's `batchRunReports`.
-
 ## Safety
 
 Three layers stop you locking yourself out:
@@ -67,7 +55,6 @@ Stored via the Options API + user meta — no custom tables:
 - `icmm_groups` — the groups.
 - `icmm_role_groups` — role → group map.
 - `icmm_branding` — this site's branding settings (v1.4.0; absent until the Branding tab is first saved).
-- `icmm_analytics` — GA4 property ID and service account key (v1.6.0; not autoloaded).
 - user meta `icmm_group` — per-user assignment.
 
 Uninstall is conservative and keeps your data by default (see `uninstall.php`).
