@@ -37,6 +37,7 @@ A **Branding** tab gives each client site its own branded admin area. It is **of
 - **Colours:** pick a main and an accent colour. Hover and tint shades are worked out automatically, and dark text is used if white text would be hard to read.
 - **Headless sites:** set the Website address so "View the website" and "Back to…" point at the public site rather than the WordPress address.
 - **Site icon** (v1.5.0): set the browser-tab icon from the Branding tab. It saves to WordPress's own Site Icon setting (the same one as Customise → Site Identity), so it works whether or not branding is on, and on normal WordPress sites it shows on the public website too. It must be square and at least 512 × 512 pixels.
+- **Card slot** (v1.5.2): a site's own plugin can add cards to the branded dashboard's side column, under "Your website is live", with `add_action( 'icmm_dashboard_cards', fn( $group ) => … )`. Each card is `<section class="icmm-bd-card"><div class="icmm-bd-card-body">…</div></section>`. IC Menu Manager itself adds nothing there (for example, headless sites show Vercel visitor numbers from their own plugin).
 - Switching branding off keeps all the settings. `ICMM_SAFE_MODE` turns it off too.
 
 ## Safety

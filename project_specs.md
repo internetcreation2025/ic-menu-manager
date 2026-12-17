@@ -292,3 +292,8 @@ No new storage. The `site_icon` option is WordPress core. `icmm_branding` is unc
 - **Bug:** a group that blocks Posts (`edit.php`) also blocks its "Add New" submenu, `post-new.php`. The access guard matched `post-new.php` for every post type, so restricted users were redirected away from "Add new" on pages, team members, reviews and other custom types (found on Yeates).
 - **Fix:** the guard treats `post-new.php` like `edit.php`: blocked only for plain posts (no `post_type`, or `post_type=post`).
 - **Done looks like:** on Yeates, the IC Client user can open "Add new" for pages, team members, treatments, conditions and reviews; `post-new.php` (Posts) is still blocked. Release v1.5.1 on GitHub, then update Yeates.
+
+## Card slot on the branded dashboard (v1.5.2, APPROVED 17 Dec 2026)
+- **Why:** headless sites show visitor numbers (from Vercel Analytics) on the dashboard, delivered by the site's own plugin. IC Menu Manager stays free of analytics code (the Google Analytics card built as 1.6.0 was never released and was reverted on 17 Dec 2026).
+- **What:** one hook, `do_action( 'icmm_dashboard_cards', $group )`, in the branded dashboard's side column, under "Your website is live". Nothing is hooked by default, so sites that don't use it look exactly the same.
+- **Done looks like:** on Yeates, the yeates-core visitors card appears under "Your website is live" for the clinic; on a site with nothing hooked, the dashboard is unchanged. Release v1.5.2 on GitHub only with the user's OK (it auto-updates every client site).

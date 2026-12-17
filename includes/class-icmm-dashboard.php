@@ -267,6 +267,12 @@ class ICMM_Dashboard {
 		echo '<a class="icmm-bd-button" href="' . esc_url( ICMM_Branding::website_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'View the website', 'ic-menu-manager' ) . ' <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'ic-menu-manager' ) . '</span></a>';
 		echo '</div></section>';
 
+		/*
+		 * Card slot: a site's own plugin can add cards here (for example visitor numbers).
+		 * Each callback echoes <section class="icmm-bd-card"><div class="icmm-bd-card-body">…</div></section>.
+		 */
+		do_action( 'icmm_dashboard_cards', $group );
+
 		/* Recently updated */
 		$recent = $this->recent( $tile_text );
 		if ( $recent ) {
